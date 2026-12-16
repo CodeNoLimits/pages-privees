@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Private guide</title>
+<style>body{background:#093739;color:#fff8ea;font:20px system-ui;margin:12vw}</style><p id=statusText>Opening your guide…</p>
+<script>
+(async()=>{try{
+ const hex=location.hash.substring(1);if(!/^[a-f0-9]{64}$/.test(hex)) throw Error();
+ const bytes=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0)),decode=new TextDecoder()
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(hex.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['decrypt'])
+ const resp=await fetch('guide.bin');if(!resp.ok)throw Error()
+ const b=new Uint8Array(await resp.arrayBuffer())
+ const files=JSON.parse(decode.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))))
+ let html=decode.decode(bytes(files['index.html']));delete files['index.html']
+ html=html.replace(/\b(?:\d+-\d+\.jpg|Bat-Yam\.mp4)\b/g,name=>URL.createObjectURL(new Blob([bytes(files[name])],{type:name.endsWith('.jpg')?'image/jpeg':'video/mp4'})))
+ document.open();document.write(html);document.close()
+}catch{document.getElementById('statusText').textContent='Open the complete private link, including the part after #. If it is complete, check your connection and reload.'}})()
+</script>
