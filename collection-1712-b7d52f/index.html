@@ -16,7 +16,7 @@ nav{flex-wrap:wrap}nav button{white-space:nowrap}#remarks{white-space:pre-line}
 </style></head><body>
 <div id="gate" role="status"><h2>Projection privée</h2><p id="status">Ouverture de la galerie…</p></div>
 <main hidden><header><small>DreamNova &nbsp; / &nbsp; Studio</small><small>Revue privée &nbsp;·&nbsp; 17 déc. 2026</small></header>
-<div id="intro"><div><h1>Romain <em>Gary</em></h1><p>20 inédits et 20 nouvelles versions avec la signature sonore du café. Touche un cœur pour choisir. Sous chaque film, écris ou dicte ta remarque au studio.</p></div>
+<div id="intro"><div><h1>Romain <em>Gary</em></h1><p>Les films 39 à 78 sont en reprise. Les montages du matin restent visibles avec tes remarques. Les anciens favoris sont conservés à part pendant la révision.</p></div>
 <details><summary>Les consignes du 14 décembre</summary><p>01–18 · Les originaux retenus par Uzi. Quatre corrections demandées sur les 06, 11, 12 et 15. Les autres réserves sont indiquées sous chaque film.</p><p>19–38 · Un plat ou une boisson par montage. Grand plat pour le poisson, purée de truffe, gestes naturels, vrai four. Les 19 à 37 utilisent les images Flow du café. Le 38 est filmé en cuisine.</p><p>39–58 · Une recette par film. Le café et ses plats servent de références à Flow. Les personnes et les scènes de service sont mises en scène par IA. Le 58 inclut des images réelles de la cuisine.</p><p>59–78 · Bar, concerts, boissons et cuisine. Scènes illustratives créées avec Flow. Les shakes 68 et 69 sont des idées à valider hors carte. Les soirées avec alcool restent hors publicité payante. Aucun choix ne publie de vidéo.</p></details></div>
 <nav aria-label="Afficher"><button data-tab="fresh">Inédits · 59–78</button><button data-tab="new">V2 · 39–58</button><button data-tab="old">01–38</button><button data-tab="fav">Favoris (0)</button><button data-tab="all">Tous</button><span id="total"></span></nav>
 <section id="cards" aria-label="Films"></section><p id="empty" hidden>Tu n’as encore rien sélectionné. Touche un cœur sous « Tous ».</p>
@@ -34,18 +34,20 @@ const view=$('#viewer'),video=$('video'),msg=$('#msg'),store='screen-171226-'+lo
 let key,items,tab='fresh',filtered=[],current,ticket=0,aborter,objectURL,copyTimer
 const heart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6z"/></svg>'
 const play='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>'
-const numList=()=>[...hearts].sort((a,b)=>a-b).map(pad).join(', ')
+const reserve=id=>id>=39||[6,11,12,15,22].includes(id)
+const retenus=()=>[...hearts].filter(id=>!reserve(id))
+const numList=()=>retenus().sort((a,b)=>a-b).map(pad).join(', ')
 async function fetchData(file,signal){
  const r=await fetch(file+'.bin',{signal,credentials:'omit',referrerPolicy:'no-referrer'})
  if(!r.ok)throw Error('HTTP')
  const a=await r.arrayBuffer()
  return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12))
 }
-const debut=[43,47,51,52]
+const debut=[]
 function ordre(x){return debut.includes(x.id)?debut.indexOf(x.id):x.id}
 function paint(){
- const count=hearts.size
- filtered=items.filter(x=>tab==='all'||(tab==='old'&&x.id<=38)||(tab==='new'&&x.id>38&&x.id<=58)||(tab==='fresh'&&x.id>=59)||(tab==='fav'&&hearts.has(x.id)))
+ const count=retenus().length
+ filtered=items.filter(x=>tab==='all'||(tab==='old'&&x.id<=38)||(tab==='new'&&x.id>38&&x.id<=58)||(tab==='fresh'&&x.id>=59)||(tab==='fav'&&!reserve(x.id)&&hearts.has(x.id)))
  if(tab==='new')filtered.sort((a,b)=>ordre(a)-ordre(b))
  for(const el of $$('#cards article')){
   const i=+el.dataset.id
@@ -61,12 +63,13 @@ function paint(){
  $('#nums').textContent=numList()
  $('#copy').textContent='Copier mes numéros'
  if(current){
-  const kept=hearts.has(current.id)
+  const kept=hearts.has(current.id);$('#keep').hidden=reserve(current.id)
   $('#keep').innerHTML=heart+(kept?' Retirer des favoris':' Ajouter aux favoris')
   $('#keep').setAttribute('aria-pressed',kept)
  }
 }
 function toggle(id){
+ if(reserve(id))return
  if(hearts.has(id))hearts.delete(id);else hearts.add(id)
  try{localStorage.setItem(store,JSON.stringify([...hearts]))}catch{}
  paint()
@@ -79,7 +82,7 @@ function clean(){
 async function show(x,ver=x.id>58?'inedit':x.id>38?'v2':'studio',paused=false,seek=0){
  clean();const t=ticket;current=x;aborter=new AbortController()
  $('#num').textContent=pad(x.id);$('#title').textContent=x.title;$('#remarks').textContent=ver==='avant'?x.before:(ver==='studio'&&x.id>38?x.v1:x.note)
- $('#remarks').hidden=!x.note
+ if(reserve(x.id))$('#remarks').textContent='Hors sélection · '+$('#remarks').textContent;$('#remarks').hidden=!x.note&&!reserve(x.id)
  video.poster=x.poster;video.onerror=null
  msg.textContent='Chargement du film '+pad(x.id)+'…';msg.hidden=false;msg.disabled=true
  if(!view.open)view.showModal()
@@ -135,7 +138,9 @@ async function start(){
    card.querySelector('.heart').onclick=()=>toggle(x.id)
    card.querySelector('h2').textContent=x.title
    const tag=card.querySelector('.tag')
-   if([6,11,12,15].includes(x.id))tag.textContent='À corriger · 14 déc.'
+   card.querySelector('.heart').hidden=reserve(x.id)
+   if(x.id>=39||x.id===22)tag.textContent=([59,60].includes(x.id)?'Retiré · remontage':'En reprise')+(hearts.has(x.id)?' · ♥ mémorisé':'')
+   else if([6,11,12,15].includes(x.id))tag.textContent='À corriger · 14 déc.'
    else if(debut.includes(x.id)){tag.textContent='Choix du studio';tag.style.color='#205440';tag.style.background='#e4e9dc'}
    else if(x.review)tag.textContent='À vérifier'
    else tag.hidden=true
