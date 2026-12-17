@@ -13,17 +13,19 @@ video{height:min(48dvh,124vw)}#remarks{margin:9px 0}#review{padding:0 15px 12px}
 @media(max-height:700px){video{height:40dvh}dialog h3{font-size:18px}}@media(max-width:370px){#keep{font-size:13px}.row{gap:4px;padding:6px}#review{padding:0 10px 8px}}
 nav{flex-wrap:wrap}nav button{white-space:nowrap}#remarks{white-space:pre-line}
 @media(max-width:600px){nav{display:grid;grid-template-columns:1.45fr 1.2fr .85fr;gap:4px;padding:6px 0}nav button{padding:7px 2px;font-size:13px;min-height:40px}#total{margin:0;font-size:11px;text-align:center}}
+#diagnostic{margin:0 5% 12px;color:#f9e4b8;font-size:14px;max-width:90%;width:auto}#diagnostic p{color:#f8f4eb}#diagnostic summary{padding:9px 0;cursor:pointer}#diagnostic[open] summary{font-weight:bold}
+@media(max-width:600px){nav{grid-template-columns:repeat(3,1fr)}nav button{font-size:clamp(11px,3vw,13px)}}
 </style></head><body>
 <div id="gate" role="status"><h2>Projection privée</h2><p id="status">Ouverture de la galerie…</p></div>
 <main hidden><header><small>DreamNova &nbsp; / &nbsp; Studio</small><small>Revue privée &nbsp;·&nbsp; 17 déc. 2026</small></header>
-<div id="intro"><div><h1>Romain <em>Gary</em></h1><p>Les films 39 à 78 sont en reprise. Les montages du matin restent visibles avec tes remarques. Les anciens favoris sont conservés à part pendant la révision.</p></div>
+<div id="intro"><div><h1>Romain <em>Gary</em></h1><p>Deux remontages privés · 59 et 60. La série du matin reste hors sélection. Sous chaque film, retrouve le contrôle du studio et tes remarques. Les favoris sont conservés.</p></div>
 <details><summary>Les consignes du 14 décembre</summary><p>01–18 · Les originaux retenus par Uzi. Quatre corrections demandées sur les 06, 11, 12 et 15. Les autres réserves sont indiquées sous chaque film.</p><p>19–38 · Un plat ou une boisson par montage. Grand plat pour le poisson, purée de truffe, gestes naturels, vrai four. Les 19 à 37 utilisent les images Flow du café. Le 38 est filmé en cuisine.</p><p>39–58 · Une recette par film. Le café et ses plats servent de références à Flow. Les personnes et les scènes de service sont mises en scène par IA. Le 58 inclut des images réelles de la cuisine.</p><p>59–78 · Bar, concerts, boissons et cuisine. Scènes illustratives créées avec Flow. Les shakes 68 et 69 sont des idées à valider hors carte. Les soirées avec alcool restent hors publicité payante. Aucun choix ne publie de vidéo.</p></details></div>
-<nav aria-label="Afficher"><button data-tab="fresh">Inédits · 59–78</button><button data-tab="new">V2 · 39–58</button><button data-tab="old">01–38</button><button data-tab="fav">Favoris (0)</button><button data-tab="all">Tous</button><span id="total"></span></nav>
+<nav aria-label="Afficher"><button data-tab="essais">Remontages</button><button data-tab="fresh">Inédits · 59–78</button><button data-tab="new">V2 · 39–58</button><button data-tab="old">01–38</button><button data-tab="fav">Favoris (0)</button><button data-tab="all">Tous</button><span id="total"></span></nav>
 <section id="cards" aria-label="Films"></section><p id="empty" hidden>Tu n’as encore rien sélectionné. Touche un cœur sous « Tous ».</p>
 <footer hidden><div><b id="picked"></b><span id="nums"></span></div><button id="copy" aria-live="polite">Copier mes numéros</button></footer></main>
 <dialog id="viewer"><div class="row"><b id="num"></b><h3 id="title"></h3><button id="close" aria-label="Fermer">✕</button></div>
 <div id="stage"><video controls playsinline preload="metadata"></video><button id="msg" hidden></button></div>
-<p id="remarks"></p><section id="review"><div class="tools"><label for="avis" id="vlabel"></label><button id="stamp" aria-label="Insérer le temps de lecture">+ 00:00,0</button></div>
+<p id="remarks"></p><details hidden id="diagnostic"><summary>Contrôle du studio · version du matin</summary><p></p><p></p></details><section id="review"><div class="tools"><label for="avis" id="vlabel"></label><button id="stamp" aria-label="Insérer le temps de lecture">+ 00:00,0</button></div>
 <textarea id="avis" rows="2" dir="auto" maxlength="3000" placeholder="Ce que tu veux garder ou modifier…"></textarea>
 <div class="tools" style="margin:8px 0"><button id="voice">Vocal</button><button id="post">Envoyer au studio</button></div><div role="status" id="etat"></div><button id="again" hidden>Réessayer</button><div id="feed"></div><button id="switch"></button></section><div class="row"><button id="prev" aria-label="Film précédent">←</button><button id="keep"></button><button id="next" aria-label="Film suivant">→</button></div></dialog>
 <dialog id="manual"><p>Copie ta sélection pour me la transmettre.</p><textarea readonly></textarea><button class="send">Fermer</button></dialog>
@@ -31,7 +33,7 @@ nav{flex-wrap:wrap}nav button{white-space:nowrap}#remarks{white-space:pre-line}
 'use strict'
 const $=x=>document.querySelector(x), $$=x=>[...document.querySelectorAll(x)],pad=n=>String(n).padStart(2,'0')
 const view=$('#viewer'),video=$('video'),msg=$('#msg'),store='screen-171226-'+location.pathname,hearts=new Set()
-let key,items,tab='fresh',filtered=[],current,ticket=0,aborter,objectURL,copyTimer
+let key,items,tab='essais',filtered=[],current,ticket=0,aborter,objectURL,copyTimer
 const heart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6z"/></svg>'
 const play='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>'
 const reserve=id=>id>=39||[6,11,12,15,22].includes(id)
@@ -43,11 +45,11 @@ async function fetchData(file,signal){
  const a=await r.arrayBuffer()
  return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12))
 }
-const debut=[]
+const debut=[];const pilote=n=>n===59||n===60
 function ordre(x){return debut.includes(x.id)?debut.indexOf(x.id):x.id}
 function paint(){
  const count=retenus().length
- filtered=items.filter(x=>tab==='all'||(tab==='old'&&x.id<=38)||(tab==='new'&&x.id>38&&x.id<=58)||(tab==='fresh'&&x.id>=59)||(tab==='fav'&&!reserve(x.id)&&hearts.has(x.id)))
+ filtered=items.filter(x=>tab==='all'||(tab==='essais'&&pilote(x.id))||(tab==='old'&&x.id<=38)||(tab==='new'&&x.id>38&&x.id<=58)||(tab==='fresh'&&x.id>=59)||(tab==='fav'&&!reserve(x.id)&&hearts.has(x.id)))
  if(tab==='new')filtered.sort((a,b)=>ordre(a)-ordre(b))
  for(const el of $$('#cards article')){
   const i=+el.dataset.id
@@ -79,18 +81,20 @@ function clean(){
  if(objectURL)URL.revokeObjectURL(objectURL)
  objectURL=null
 }
-async function show(x,ver=x.id>58?'inedit':x.id>38?'v2':'studio',paused=false,seek=0){
+async function show(x,ver=pilote(x.id)?'recit':x.id>58?'inedit':x.id>38?'v2':'studio',paused=false,seek=0){
  clean();const t=ticket;current=x;aborter=new AbortController()
- $('#num').textContent=pad(x.id);$('#title').textContent=x.title;$('#remarks').textContent=ver==='avant'?x.before:(ver==='studio'&&x.id>38?x.v1:x.note)
+ $('#num').textContent=pad(x.id);$('#title').textContent=x.title;$('#remarks').textContent=ver==='inedit'&&pilote(x.id)?x.premier:ver==='avant'?x.before:(ver==='studio'&&x.id>38?x.v1:x.note)
  if(reserve(x.id))$('#remarks').textContent='Hors sélection · '+$('#remarks').textContent;$('#remarks').hidden=!x.note&&!reserve(x.id)
- video.poster=x.poster;video.onerror=null
+ const d=$('#diagnostic');d.open=false;d.hidden=!x.qc
+ if(x.qc){const [a,b,c,e]=x.qc;d.children[1].textContent='Image · '+a+' '+b;d.children[2].textContent='Son · '+c+' '+e}
+ video.poster=pilote(x.id)&&ver!=='recit'?'':x.poster;video.onerror=null
  msg.textContent='Chargement du film '+pad(x.id)+'…';msg.hidden=false;msg.disabled=true
  if(!view.open)view.showModal()
  view.scrollTop=0;paint();setup(x,ver)
  function retry(){if(t!==ticket)return;msg.hidden=false;msg.disabled=false;msg.textContent='Lecture interrompue · Réessayer'}
  const timer=setTimeout(()=>{if(t===ticket)aborter.abort()},45000)
  try{
-  const bytes=await fetchData((x.id>38?(ver==='avant'?'projection/':ver==='studio'?'studio/':'edition/'):'')+x.id,aborter.signal)
+  const bytes=await fetchData((x.id>38?(ver==='recit'?'recits/':ver==='avant'?'projection/':ver==='studio'?'studio/':'edition/'):'')+x.id,aborter.signal)
   if(t!==ticket)return
   objectURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
   video.onerror=retry;video.src=objectURL;msg.hidden=true
@@ -123,7 +127,7 @@ async function start(){
  try{
   const bytes=Uint8Array.from(atob(h.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
   key=await crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['decrypt','encrypt']);await initProof(bytes)
-  items=JSON.parse(new TextDecoder().decode(await fetchData('edition/liste')))
+  items=JSON.parse(new TextDecoder().decode(await fetchData('recits/liste')))
   if(items.length!==78)throw Error()
   try{for(const id of JSON.parse(localStorage.getItem(store)||'[]'))if(items.some(x=>x.id===id))hearts.add(id)}catch{}
   for(const x of items){
@@ -139,7 +143,7 @@ async function start(){
    card.querySelector('h2').textContent=x.title
    const tag=card.querySelector('.tag')
    card.querySelector('.heart').hidden=reserve(x.id)
-   if(x.id>=39||x.id===22)tag.textContent=([59,60].includes(x.id)?'Retiré · remontage':'En reprise')+(hearts.has(x.id)?' · ♥ mémorisé':'')
+   if(x.id>=39||x.id===22)tag.textContent=([59,60].includes(x.id)?'Remontage privé':'En reprise')+(hearts.has(x.id)?' · ♥ mémorisé':'')
    else if([6,11,12,15].includes(x.id))tag.textContent='À corriger · 14 déc.'
    else if(debut.includes(x.id)){tag.textContent='Choix du studio';tag.style.color='#205440';tag.style.background='#e4e9dc'}
    else if(x.review)tag.textContent='À vérifier'
@@ -150,7 +154,7 @@ async function start(){
   }
   paint();$('#gate').hidden=true;$('main').hidden=false
   const chosen=items.find(v=>v.id===Number(new URLSearchParams(location.search).get('avis')))
-  if(chosen){tab=chosen.id<39?'old':chosen.id<=58?'new':'fresh';paint();show(chosen,undefined,true)}
+  if(chosen){tab=pilote(chosen.id)?'essais':chosen.id<39?'old':chosen.id<=58?'new':'fresh';paint();show(chosen,undefined,true)}
  }catch{$('#status').textContent='Accès impossible. Vérifie la connexion puis rouvre le lien privé complet.'}
 }
 window.onhashchange=()=>location.reload()
@@ -175,7 +179,7 @@ async function read(film,id){
 }
 function line(m,ts){
  const block=document.createElement('div'),label=document.createElement('button')
- label.textContent=(({avant:'Original',studio:'V1',v2:'V2',inedit:'Inédit'})[m.version]||'Revue')+' · '+clock(m.time)+' · '+new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+ label.textContent=(({avant:'Original',studio:'V1',v2:'V2',inedit:'Inédit',recit:'Remontage'})[m.version]||'Revue')+' · '+clock(m.time)+' · '+new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
  label.onclick=()=>{if(taking||pending)return;if(m.version!==version)show(current,m.version,true,m.time);else{video.pause();video.currentTime=m.time}view.scrollTop=0}
  block.append(label)
  if(m.text){const p=document.createElement('p');p.dir='auto';p.textContent=m.text;block.append(p)}
@@ -243,12 +247,12 @@ $('#voice').onclick=async()=>{
 view.addEventListener('cancel',e=>{if(taking||pending)e.preventDefault()})
 function setup(x,ver){
  version=ver;retryData=null;$('#again').hidden=true
- $('#switch').hidden=x.id<39||x.id>58;$('#switch').textContent=ver==='v2'?'Comparer avec l’original':'Revoir la V2'
- $('#vlabel').textContent='Remarques · '+pad(x.id)+(ver==='avant'?' · original':ver==='v2'?' · V2':ver==='studio'&&x.id>38?' · V1':'')
+ $('#switch').hidden=x.id<39||(x.id>58&&!pilote(x.id));$('#switch').textContent=pilote(x.id)?(ver==='recit'?'Voir la version du matin':'Revoir le remontage'):ver==='v2'?'Comparer avec l’original':'Revoir la V2'
+ $('#vlabel').textContent='Remarques · '+pad(x.id)+(ver==='recit'?' · remontage':ver==='inedit'?' · inédit':ver==='avant'?' · original':ver==='v2'?' · V2':ver==='studio'&&x.id>38?' · V1':'')
  avis.value='';try{avis.value=localStorage.getItem(bucket())||''}catch{}
  statut.textContent=avis.value?'Brouillon restauré':'Privé · visible par le studio'
  refresh()
 }
-$('#switch').onclick=()=>show(current,version==='v2'?'avant':'v2')
+$('#switch').onclick=()=>show(current,pilote(current.id)?(version==='recit'?'inedit':'recit'):version==='v2'?'avant':'v2')
 
 </script></body></html>
