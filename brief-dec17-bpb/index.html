@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';connect-src 'self';img-src data:;media-src blob:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none';object-src 'none'"><title>Private briefing</title>
+<style>body{background:#061d20;color:#fff8e9;font-family:system-ui}#locked{margin:30vh auto;max-width:430px;text-align:center;padding:24px}#locked h1{font:40px Georgia,serif}#locked p{color:#eed09c}</style></head>
+<body><div id="locked"><h1>Private briefing</h1><p id="gateStatus">Open the complete private link to watch.</p></div>
+<script>
+(async()=>{
+ const h=location.hash.slice(1)
+ if(!/^[A-Za-z0-9_-]{43}$/.test(h))return
+ const status=document.getElementById('gateStatus')
+ try{
+  status.textContent='Opening the collection…'
+  const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(h.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt'])
+  async function read(file,signal){
+   const r=await fetch(file,{signal,credentials:'omit',referrerPolicy:'no-referrer'})
+   if(!r.ok)throw Error('HTTP')
+   const bytes=await r.arrayBuffer()
+   return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},k,bytes.slice(12))
+  }
+  const view=JSON.parse(new TextDecoder().decode(await read('00.bin')))
+  const css=document.createElement('style');css.textContent=view.css;document.head.append(css)
+  document.body.innerHTML=view.body
+  window.readItem=read
+  const s=document.createElement('script');s.textContent=view.script;document.body.append(s)
+ }catch{status.textContent='Unable to open. Check your connection and use the complete private link.'}
+})()
+</script></body></html>
