@@ -1,0 +1,9 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Studio • 07</title><body style="margin:0;background:#170c11;color:#ffe1a0;font:18px Arial;text-align:center;padding:32svh 15px"><span id="state">טוענים את התצוגה הפרטית…</span><script>
+(async()=>{try{let raw=location.hash.slice(1).replaceAll('-','+').replaceAll('_','/');if(raw.length!==43)throw Error()
+let key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(raw+'='),x=>x.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt'])
+let res=await fetch('view.bin?r=4648f858edd1',{credentials:'omit',referrerPolicy:'no-referrer'})
+if(!res.ok)throw Error()
+let buf=new Uint8Array(await res.arrayBuffer()),doc=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))
+document.open();document.write(new TextDecoder().decode(doc));document.close()
+}catch{document.getElementById('state').textContent='לא הצלחנו לפתוח את התצוגה. פתחו שוב את הקישור המלא בדפדפן.'}})()
+</script></body></html>
