@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Private preview</title></head><body style="margin:0;text-align:center;font:18px system-ui;padding:40vh 16px;color:#82183f;background:#fff5ef"><span id="state">Opening preview…</span><script>
+(async()=>{try{
+let raw=location.hash.slice(1).replaceAll('-','+').replaceAll('_','/');if(raw.length!==43)throw Error()
+let key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(raw+'='),x=>x.charCodeAt(0)),{name:'AES-GCM'},false,['decrypt'])
+let res=await fetch('view.bin?r=44ca91f3da12',{credentials:'omit',referrerPolicy:'no-referrer'})
+if(!res.ok)throw Error()
+let buf=new Uint8Array(await res.arrayBuffer()),doc=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12))
+document.open();document.write(new TextDecoder().decode(doc));document.close()
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#start"]')){e.preventDefault();document.getElementById('start').scrollIntoView()}})
+}catch{document.getElementById('state').textContent='Please reopen the full private link from the message.'}})()
+</script></body></html>
