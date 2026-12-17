@@ -10,9 +10,9 @@ footer{position:fixed;inset:auto 0 0;z-index:5;background:var(--green);color:whi
 </style></head><body>
 <div id="gate" role="status"><h2>Projection privée</h2><p id="status">Ouverture de la galerie…</p></div>
 <main hidden><header><small>DreamNova &nbsp; / &nbsp; Studio</small><small>Revue privée &nbsp;·&nbsp; 17 déc. 2026</small></header>
-<div id="intro"><div><h1>Romain <em>Gary</em></h1><p>38 films pour Instagram. Touche un cœur pour choisir, puis copie tes numéros.</p></div>
-<details><summary>Les consignes du 14 décembre</summary><p>01–18 · Les originaux retenus par Uzi. Quatre corrections demandées sur les 06, 11, 12 et 15. Les autres réserves sont indiquées sous chaque film.</p><p>19–38 · Un plat ou une boisson par montage. Grand plat pour le poisson, purée de truffe, gestes naturels, vrai four. Les 19 à 37 utilisent les images Flow du café. Le 38 est filmé en cuisine.</p><p>La soirée chanson reste à refaire avec les vraies images. Les soirées avec alcool restent hors publicité payante. Aucun choix ne publie de vidéo.</p></details></div>
-<nav aria-label="Afficher"><button data-tab="all">Tous</button><button data-tab="old">Originaux</button><button data-tab="new">Nouveaux</button><button data-tab="fav">Favoris (0)</button><span id="total"></span></nav>
+<div id="intro"><div><h1>Romain <em>Gary</em></h1><p>20 nouveaux films · n° 39 à 58. Touche un cœur pour choisir, puis copie tes numéros.</p></div>
+<details><summary>Les consignes du 14 décembre</summary><p>01–18 · Les originaux retenus par Uzi. Quatre corrections demandées sur les 06, 11, 12 et 15. Les autres réserves sont indiquées sous chaque film.</p><p>19–38 · Un plat ou une boisson par montage. Grand plat pour le poisson, purée de truffe, gestes naturels, vrai four. Les 19 à 37 utilisent les images Flow du café. Le 38 est filmé en cuisine.</p><p>39–58 · Une recette par film. Le café et ses plats servent de références à Flow. Les personnes et les scènes de service sont mises en scène par IA. Le 58 inclut des images réelles de la cuisine.</p><p>La soirée chanson reste à refaire avec les vraies images. Les soirées avec alcool restent hors publicité payante. Aucun choix ne publie de vidéo.</p></details></div>
+<nav aria-label="Afficher"><button data-tab="all">Tous</button><button data-tab="old">01–38</button><button data-tab="new">39–58</button><button data-tab="fav">Favoris (0)</button><span id="total"></span></nav>
 <section id="cards" aria-label="Films"></section><p id="empty" hidden>Tu n’as encore rien sélectionné. Touche un cœur sous « Tous ».</p>
 <footer hidden><div><b id="picked"></b><span id="nums"></span></div><button id="copy" aria-live="polite">Copier mes numéros</button></footer></main>
 <dialog id="viewer"><div class="row"><b id="num"></b><h3 id="title"></h3><button id="close" aria-label="Fermer">✕</button></div>
@@ -23,7 +23,7 @@ footer{position:fixed;inset:auto 0 0;z-index:5;background:var(--green);color:whi
 'use strict'
 const $=x=>document.querySelector(x), $$=x=>[...document.querySelectorAll(x)],pad=n=>String(n).padStart(2,'0')
 const view=$('#viewer'),video=$('video'),msg=$('#msg'),store='screen-171226-'+location.pathname,hearts=new Set()
-let key,items,tab='all',filtered=[],current,ticket=0,aborter,objectURL,copyTimer
+let key,items,tab='new',filtered=[],current,ticket=0,aborter,objectURL,copyTimer
 const heart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6z"/></svg>'
 const play='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>'
 const numList=()=>[...hearts].sort((a,b)=>a-b).map(pad).join(', ')
@@ -35,7 +35,7 @@ async function fetchData(file,signal){
 }
 function paint(){
  const count=hearts.size
- filtered=items.filter(x=>tab==='all'||(tab==='old'&&x.id<=18)||(tab==='new'&&x.id>18)||(tab==='fav'&&hearts.has(x.id)))
+ filtered=items.filter(x=>tab==='all'||(tab==='old'&&x.id<=38)||(tab==='new'&&x.id>38)||(tab==='fav'&&hearts.has(x.id)))
  for(const el of $$('#cards article')){
   const i=+el.dataset.id
   el.hidden=!filtered.some(x=>x.id===i)
@@ -106,8 +106,8 @@ async function start(){
  try{
   const bytes=Uint8Array.from(atob(h.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
   key=await crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['decrypt'])
-  items=JSON.parse(new TextDecoder().decode(await fetchData('liste')))
-  if(items.length!==38)throw Error()
+  items=JSON.parse(new TextDecoder().decode(await fetchData('liste58')))
+  if(items.length!==58)throw Error()
   try{for(const id of JSON.parse(localStorage.getItem(store)||'[]'))if(items.some(x=>x.id===id))hearts.add(id)}catch{}
   for(const x of items){
    if([5,10].includes(x.id)){x.review=true;x.note='Référence de style. Dessert à vérifier avec la carte du café.'}
