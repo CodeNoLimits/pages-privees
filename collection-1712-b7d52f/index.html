@@ -33,12 +33,15 @@ async function fetchData(file,signal){
  const a=await r.arrayBuffer()
  return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12))
 }
+const debut=[43,47,51,52]
+function ordre(x){return debut.includes(x.id)?debut.indexOf(x.id):x.id}
 function paint(){
  const count=hearts.size
  filtered=items.filter(x=>tab==='all'||(tab==='old'&&x.id<=38)||(tab==='new'&&x.id>38)||(tab==='fav'&&hearts.has(x.id)))
+ if(tab==='new')filtered.sort((a,b)=>ordre(a)-ordre(b))
  for(const el of $$('#cards article')){
   const i=+el.dataset.id
-  el.hidden=!filtered.some(x=>x.id===i)
+  el.hidden=!filtered.some(x=>x.id===i);el.style.order=tab==='new'?ordre({id:i}):i
   el.querySelector('.heart').setAttribute('aria-pressed',hearts.has(i))
  }
  for(const b of $$('nav button'))b.setAttribute('aria-pressed',b.dataset.tab===tab)
@@ -76,7 +79,7 @@ async function show(x){
  function retry(){if(t!==ticket)return;msg.hidden=false;msg.disabled=false;msg.textContent='Lecture interrompue · Réessayer'}
  const timer=setTimeout(()=>{if(t===ticket)aborter.abort()},45000)
  try{
-  const bytes=await fetchData(x.id,aborter.signal)
+  const bytes=await fetchData((x.id>38?'projection/':'')+x.id,aborter.signal)
   if(t!==ticket)return
   objectURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
   video.onerror=retry;video.src=objectURL;msg.hidden=true
@@ -86,7 +89,9 @@ async function show(x){
 msg.onclick=()=>{if(video.src&&!video.error){msg.hidden=true;video.play().catch(()=>{msg.hidden=false})}else show(current)}
 function step(dir){
  if(!filtered.length){view.close();return}
- let x=dir===1?filtered.find(v=>v.id>current.id)||filtered[0]:[...filtered].reverse().find(v=>v.id<current.id)||filtered.at(-1)
+ const pos=filtered.findIndex(v=>v.id===current.id)
+ let x=filtered[(pos+dir+filtered.length)%filtered.length]
+ if(pos<0)x=filtered.find(v=>v.id>current.id)||filtered[0]
  show(x)
 }
 $('#keep').onclick=()=>toggle(current.id)
@@ -106,7 +111,7 @@ async function start(){
  try{
   const bytes=Uint8Array.from(atob(h.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
   key=await crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['decrypt'])
-  items=JSON.parse(new TextDecoder().decode(await fetchData('liste58')))
+  items=JSON.parse(new TextDecoder().decode(await fetchData('projection/liste')))
   if(items.length!==58)throw Error()
   try{for(const id of JSON.parse(localStorage.getItem(store)||'[]'))if(items.some(x=>x.id===id))hearts.add(id)}catch{}
   for(const x of items){
@@ -122,6 +127,7 @@ async function start(){
    card.querySelector('h2').textContent=x.title
    const tag=card.querySelector('.tag')
    if([6,11,12,15].includes(x.id))tag.textContent='À corriger · 14 déc.'
+   else if(debut.includes(x.id)){tag.textContent='Choix du studio';tag.style.color='#205440';tag.style.background='#e4e9dc'}
    else if(x.review)tag.textContent='À vérifier'
    else tag.hidden=true
    card.querySelector('p').textContent=x.note;card.querySelector('p').hidden=!x.note
