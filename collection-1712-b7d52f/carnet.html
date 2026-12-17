@@ -1,0 +1,50 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#f8f4eb"><meta http-equiv="Content-Security-Policy" content="default-src 'none';connect-src 'self';img-src data:;media-src blob:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Carnet privé · DreamNova</title>
+<style>
+*{box-sizing:border-box}body{background:#faf6ed;color:#24281f;margin:0 auto;width:min(92%,1140px);font:16px/1.43 -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding-bottom:7em}small,b{font-weight:650;color:#86402c;font-size:11px;letter-spacing:.075em;text-transform:uppercase}h1,h2{font:normal 52px/1 Georgia,serif;letter-spacing:-.04em;color:#193b32;margin:.46em 0 .35em}em{color:#943820}h2{font-size:25px;line-height:1.12}header,nav{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid #c0b6a4;padding:14px 0}nav{position:sticky;top:0;background:#faf6ed;z-index:2}input,button,select,a{font:inherit;color:#143e35}a{font-weight:600}input,select,button{height:44px;border:1px solid #b9b09d;border-radius:7px;background:#fffdf8;min-width:0;padding:0 9px;cursor:pointer}nav>*{flex:1}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:28px 20px;margin-top:14px}article{border-top:1px solid #b9b09d;padding-top:11px;overflow-wrap:anywhere;min-width:0}article img{display:block;width:100%;height:230px;object-fit:contain;background:#eee6d8;border-radius:6px}article p{font-size:15px}summary{color:#813421;padding:10px 0;cursor:pointer}#line{margin:10px 0 4px;font-size:14px;color:#525346}details{max-width:790px}.step{display:flex;align-items:center;justify-content:space-between;margin-top:5px}.step button{width:46px}.alt{font-size:13px;color:#53625d}.dim{display:grid;height:230px;background:#efe7d8;place-content:center;text-align:center;color:#695b4d}p{margin:.4em 0 .65em}a:focus-visible,button:focus-visible{outline:3px solid #ad3922} @media(max-width:600px){nav{display:grid;grid-template-columns:1fr 1fr}nav input{grid-column:1/-1}h1{font-size:40px}#grid{gap:16px}article img{height:275px}select{font-size:14px}small{font-size:10px}}
+</style></head><body><p id="status">Ouverture du carnet privé…</p>
+<main hidden><header><small>DreamNova / Studio</small><a id="films">Voir les 58 films ↗</a></header>
+<h1>Romain <em>Gary</em></h1>
+<p>Le répertoire du café · 25 plats à la carte de novembre, les autres assiettes repérées, les boissons et les ingrédients.</p>
+<details><summary>Ce qu’il reste à filmer</summary><p>Commencer par la brioche Sainte-Maure, la tarte aux poires et les beignets. Pour chaque sujet, vérifier la recette servie aujourd’hui. Conserver l’assiette et les proportions, ouvrir sur la texture puis montrer le geste, le service et une réaction à table.</p><p>« Sans film dédié repéré » concerne les sélections contrôlées. Des essais peuvent exister dans les archives. Les numéros de fiche et de vue sont distincts des numéros de films.</p></details>
+<details><summary>Quatre références en Israël</summary><p>Sur Instagram, relevé du 17 décembre. Compteurs arrondis sur des Reels précis. Le nombre de vues ne mesure pas les visites au café.</p>
+<p><a rel="noreferrer" target="_blank" href="https://www.instagram.com/dallal_tlv/reel/DfB4ZUKIcwy/">Dallal · 335 k</a> — Les mains déposent les produits sur une grille claire. Adapter le cadrage à trois vues d’une même douceur.</p>
+<p><a rel="noreferrer" target="_blank" href="https://www.instagram.com/ocd_tlv/reel/DffNiZ2Nvyn/">OCD · 826 k</a> — La bouchée terminée, puis le travail de précision en cuisine. Tester le geste du couteau à ras de l’assiette.</p>
+<p><a rel="noreferrer" target="_blank" href="https://www.instagram.com/machneyuda/reel/Df6kRkSqI_t/">Machneyuda · 107 k</a> — L’équipe en mouvement. Filmer l’arrivée du serveur depuis la place du convive.</p>
+<p><a rel="noreferrer" target="_blank" href="https://www.instagram.com/keren__kadosh/reel/DgZhGuHxSyB/">Keren Kadosh · 2,9 M</a> — Une scène imprévue en coulisses. Chercher un instant humain réel au comptoir, sans rejouer l’incident.</p></details>
+<nav><input type="search" aria-label="Chercher" placeholder="Plat, ingrédient, film…"><select id="cat" aria-label="Catégorie"><option value="">Toutes catégories</option><option value="carte">Carte · 25 plats</option></select><select id="st" aria-label="Avancement"><option value="">Tous les statuts</option></select></nav>
+<div id="line"></div><section id="grid"></section></main><script>
+const $=s=>document.querySelector(s),fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+async function load(){
+try{
+let h=location.hash.slice(1);if(h.length!==43)throw Error()
+const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(h.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt()),{name:'AES-GCM'},false,['decrypt'])
+let r=await fetch('carnet.bin',{credentials:'omit'});if(!r.ok)throw Error()
+let a=await r.arrayBuffer()
+const {items,photos,status}=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12))))
+$('#films').href='./?projection=39#'+h
+for(let c of new Set(items.map(x=>x.cat)))$('#cat').add(new Option(c,c))
+for(let [k,v] of Object.entries(status))$('#st').add(new Option(v,k))
+const prio=[2,43,42,4,48]
+function build(){
+const cat=$('#cat').value,st=$('#st').value,txt=fold($('input').value)
+const list=items.filter(x=>(!cat||(cat==='carte'?x.id<=25:x.cat===cat))&&(!st||st===x.status)&&fold([x.title,x.cat,x.he,...x.films].join(' ')).includes(txt))
+list.sort((a,b)=>(prio.includes(a.id)?prio.indexOf(a.id):100+a.id)-(prio.includes(b.id)?prio.indexOf(b.id):100+b.id))
+$('#line').textContent=list.length?list.length+' fiches · '+new Set(list.flatMap(x=>x.refs)).size+' vues de référence':'Aucun résultat. Essaie un autre mot ou filtre.'
+$('#grid').replaceChildren()
+for(let x of list){
+ let el=document.createElement('article'),add=(t,s)=>{let f=document.createElement(t);f.textContent=s;el.append(f);return f}
+ add('small','Fiche '+x.id+' • '+x.cat);add('h2',x.title)
+ if(x.he)add('p',x.he).dir='rtl'
+ if(x.refs.length){
+ let p=0,img=add('img','');img.alt=x.title;img.loading='lazy'
+ let bar=add('div','');bar.className='step';bar.innerHTML='<button aria-label="Photo précédente">←</button><span></span><button aria-label="Photo suivante">→</button>'
+ const next=n=>{p=(p+n+x.refs.length)%x.refs.length;img.src='data:image/jpeg;base64,'+photos[x.refs[p]];bar.children[1].textContent=(p+1)+' / '+x.refs.length+' • Vue '+x.refs[p]}
+ next(0);bar.firstChild.onclick=()=>next(-1);bar.lastChild.onclick=()=>next(1);if(x.refs.length===1)bar.querySelectorAll('button').forEach(b=>b.hidden=true)
+ }else add('div','Photo à identifier').className='dim'
+ add('b',x.films.length?'Films '+x.films.map(n=>('0'+n).slice(-2)).join(' · '):status[x.status]);add('p',x.note)
+ $('#grid').append(el)
+}}
+$('input').oninput=build;$('#cat').onchange=build;$('#st').onchange=build;build();$('#status').hidden=true;$('main').hidden=false
+}catch{$('#status').textContent='Utilise le lien privé complet reçu sur WhatsApp.'}}
+load()
+</script></body></html>
