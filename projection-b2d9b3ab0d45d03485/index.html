@@ -1,0 +1,49 @@
+<!doctype html><html lang=he dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=referrer content=no-referrer><meta name=robots content="noindex,nofollow"><title>רומן גארי · חדר הקרנה</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 16px 114px;max-width:940px;font:17px/1.5 Arial,sans-serif;color:#fff9eb;background:#101e1b}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:20px 0 13px;border-bottom:1px solid #40504a}b{color:#eed393}header b{font:19px Georgia;letter-spacing:2px}h1{font-size:clamp(30px,5vw,44px);margin:20px 0 3px}p{margin:0 0 16px;color:#d3ddd5}button,a,textarea{font:inherit;color:inherit}button,a{cursor:pointer;min-height:46px;background:#1a312b;border:1px solid #577067;border-radius:13px;padding:9px 14px;text-decoration:none}button:focus-visible,a:focus-visible{outline:3px solid white}button[aria-pressed=true],.main{background:#f3d48f;color:#14241f;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:20px}article{position:relative;background:#192c26;border:1px solid #344d42;border-radius:19px;overflow:hidden;scroll-margin:12px}.media{position:relative;background:black;display:grid;place-items:center}.media img,.media video{width:100%;height:min(55vh,540px);object-fit:contain;display:block}.media img{object-fit:cover}.media button{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#0003,transparent,#0002);width:100%;border:none}.media span{display:grid;place-items:center;background:#111a;border:1px solid #fffb;border-radius:50%;width:62px;height:62px;font-size:23px;padding-inline-end:3px}.body{padding:14px}.row button{flex:1;padding-inline:4px}.body strong{font-size:21px}textarea{width:100%;resize:vertical;background:#101e1b;border:1px solid #446255;border-radius:10px;padding:10px 12px;margin-top:10px;display:block}textarea::placeholder{color:#b2c1b7}.stamp{font-size:14px;color:#e9cc91;border:0;padding:0;min-height:34px;background:none}.votes{margin-top:7px}footer{position:fixed;bottom:0;left:0;right:0;max-width:940px;margin:auto;background:#0e1b18f7;padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:2;border-top:1px solid #4d614e}small{font-size:14px;color:#c9d6cb}dialog{background:#192c26;color:inherit;border:1px solid #607d69;border-radius:18px;width:min(450px,94%)}dialog::backdrop{background:#000a}dialog textarea{margin-bottom:12px;min-height:135px}#warn{color:#ffcd8a}#count{font-size:15px}#list{padding:16px 0 0}#list:empty{padding:0}#intro{max-width:660px}h2{font-size:21px;margin:0 0 8px}a.main{display:inline-block}.go{display:flex;flex-wrap:wrap;gap:8px}#status{font-size:14px}
+</style>
+<header><b dir=ltr>ROMAIN GARY</b><small>צפייה פרטית</small></header>
+<h1>אילו סרטונים אהבת?</h1>
+<p id=intro>אפשר לצפות בכל סרטון, לסמן מה אהבת ולכתוב מה לשנות. ההערות נשמרות במכשיר הזה. בסיום אפשר לשלוח לדוד את הבחירה בוואטסאפ.</p>
+<div id=warn role=status>פותחים את הסרטונים…</div><div id=list class=grid></div>
+<footer><div id=count aria-live=polite>—</div><button id=summary class=main disabled>סיכום ושליחה</button></footer>
+<dialog id=modal><h2>ההערות שלי</h2><p>אפשר לערוך את הסיכום לפני המעבר לוואטסאפ. השליחה מתבצעת שם.</p><textarea dir=auto id=report aria-label="סיכום ההערות"></textarea><div class=go><a class=main id=send>פתיחה בוואטסאפ</a><button id=copy>העתקה</button><button id=closeBtn>חזרה</button></div><div id=status role=status></div></dialog>
+<script>
+const $=s=>document.querySelector(s),storage='rg-feedback-v1'+location.pathname;
+let entries=[],phone,keyObj,answers={},active=null;
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+async function unpack(name){
+ let r=await fetch(name+'.bin',{credentials:'omit'});if(!r.ok)throw Error();
+ let a=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},keyObj,a.slice(12))
+}
+function update(){
+ let n=entries.filter(({id})=>answers[id]?.choice||answers[id]?.note?.trim()).length;
+ $('#count').textContent='הערות ל־'+n+' מתוך '+entries.length;$('#summary').disabled=!n
+ try{localStorage.setItem(storage,JSON.stringify(answers))}catch{$('#warn').textContent='אין שמירה בדפדפן הזה. כדאי להעתיק את הסיכום לפני היציאה.'}
+}
+function card({id,name,pic}){
+ const art=document.createElement('article');art.id='film'+id;
+ art.innerHTML='<div class=media><img alt=""><button aria-label="צפייה בסרטון '+id+'"><span>▶</span></button></div><div class=body><div class=row><strong></strong><b dir=ltr>#'+id+'</b></div><div class="row votes"><button>♡ אהבתי</button><button>לא אהבתי</button></div><button class=stamp>＋ הוספת זמן מהסרטון</button><textarea rows=2 maxlength=500 dir=auto placeholder="מה לשמור? מה לשנות?" aria-label="הערות לסרטון '+id+'"></textarea><small role=status></small></div>';
+ $('#list').append(art);let q=s=>art.querySelector(s),a=answers[id]??={choice:0,note:''},field=q('textarea'),video;
+ q('strong').textContent=name;q('img').src='data:image/jpeg;base64,'+pic;field.value=a.note||'';
+ function sync(){art.querySelectorAll('.votes button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(a.choice===i+1));b.onclick=()=>{a.choice=a.choice===i+1?0:i+1;sync();update()}})}
+ sync();field.oninput=()=>{a.note=field.value;update()};
+ q('.stamp').onclick=()=>{if(!video||!video.currentTime){q('small').textContent='יש להפעיל תחילה את הסרטון.';return}field.value=(field.value+' ['+fmt(video.currentTime)+'] ').trimStart().slice(0,500);field.oninput();field.focus()};
+ q('.media button').onclick=async function(){
+ this.disabled=true;q('small').textContent='טוען…';
+ try{let data=await unpack('v'+id);video=document.createElement('video');video.controls=true;video.playsInline=true;video.poster=q('img').src;video.src=URL.createObjectURL(new Blob([data],{type:'video/mp4'}));
+ video.onplay=()=>{if(active&&active!==video)active.pause();active=video};video.ontimeupdate=()=>q('.stamp').textContent='＋ הוספת זמן '+fmt(video.currentTime);
+ q('.media').replaceChildren(video);q('small').textContent='';video.play().catch(()=>{q('small').textContent='לחצו על ניגון.'})}
+ catch{this.disabled=false;q('small').textContent='הטעינה נכשלה. אפשר לנסות שוב.'}
+ }
+}
+function setlink(){$('#send').href='https://wa.me/'+phone+'?text='+encodeURIComponent($('#report').value)}
+$('#summary').onclick=()=>{active?.pause();$('#report').value=['רומן גארי • בחירת סרטונים',...entries.flatMap(({id,name})=>{let a=answers[id];return a.choice||a.note.trim()?['#'+id+' '+name+' — '+['הערה','אהבתי','לא אהבתי'][a.choice]+(a.note.trim()?'\n'+a.note.trim():'')]:[]})].join('\n\n');setlink();$('#modal').showModal()};
+$('#report').oninput=setlink;$('#closeBtn').onclick=()=>$('#modal').close();
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#report').value);$('#status').textContent='הועתק'}catch{$('#report').select();$('#status').textContent='יש להעתיק את הטקסט המסומן.'}};
+(async()=>{try{
+ let k=location.hash.slice(1).replaceAll('-','+').replaceAll('_','/');keyObj=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ let data=JSON.parse(new TextDecoder().decode(await unpack('index')));phone=data.phone;entries=data.entries;
+ try{answers=JSON.parse(localStorage.getItem(storage))||{}}catch{}$('#warn').textContent='';entries.forEach(card);update()
+}catch{$('#warn').textContent='יש לפתוח את הקישור הפרטי המלא שקיבלתם.'}})()
+</script></html>
