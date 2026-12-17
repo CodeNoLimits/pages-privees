@@ -11,12 +11,14 @@ footer{position:fixed;inset:auto 0 0;z-index:5;background:var(--green);color:whi
 video{height:min(48dvh,124vw)}#remarks{margin:9px 0}#review{padding:0 15px 12px}#review .tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#review button{font-size:14px;color:#f5d595}
 #review label{font-weight:600}#avis{min-height:65px;display:block;resize:vertical;color:#14221d;background:#fffaf1;border:0;border-radius:10px}#review #post{color:#14221d;background:#f4d599;padding:0 19px;border-radius:24px;font-weight:600}#etat,#feed{font-size:13px;color:#d0d9ce}#feed div{margin:8px 0;border-top:1px solid #465349}#feed p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:white;font-size:16px}audio{width:100%}.annotate{display:block;font-size:14px;min-height:44px;color:#1b513d;font-weight:600;text-align:left}#viewer>.row:last-child{position:sticky;bottom:0;background:#101814;border-top:1px solid #36423b}#review #switch{text-decoration:underline}#voice{border:1px solid #806f50;padding:0 12px;border-radius:25px}#viewer button:disabled{opacity:.5}
 @media(max-height:700px){video{height:40dvh}dialog h3{font-size:18px}}@media(max-width:370px){#keep{font-size:13px}.row{gap:4px;padding:6px}#review{padding:0 10px 8px}}
+nav{flex-wrap:wrap}nav button{white-space:nowrap}#remarks{white-space:pre-line}
+@media(max-width:600px){nav{display:grid;grid-template-columns:1.45fr 1.2fr .85fr;gap:4px;padding:6px 0}nav button{padding:7px 2px;font-size:13px;min-height:40px}#total{margin:0;font-size:11px;text-align:center}}
 </style></head><body>
 <div id="gate" role="status"><h2>Projection privée</h2><p id="status">Ouverture de la galerie…</p></div>
 <main hidden><header><small>DreamNova &nbsp; / &nbsp; Studio</small><small>Revue privée &nbsp;·&nbsp; 17 déc. 2026</small></header>
-<div id="intro"><div><h1>Romain <em>Gary</em></h1><p>20 nouveaux films · n° 39 à 58. Touche un cœur pour choisir. Sous chaque film, écris ou dicte ta remarque au studio.</p></div>
-<details><summary>Les consignes du 14 décembre</summary><p>01–18 · Les originaux retenus par Uzi. Quatre corrections demandées sur les 06, 11, 12 et 15. Les autres réserves sont indiquées sous chaque film.</p><p>19–38 · Un plat ou une boisson par montage. Grand plat pour le poisson, purée de truffe, gestes naturels, vrai four. Les 19 à 37 utilisent les images Flow du café. Le 38 est filmé en cuisine.</p><p>39–58 · Une recette par film. Le café et ses plats servent de références à Flow. Les personnes et les scènes de service sont mises en scène par IA. Le 58 inclut des images réelles de la cuisine.</p><p>La soirée chanson reste à refaire avec les vraies images. Les soirées avec alcool restent hors publicité payante. Aucun choix ne publie de vidéo.</p></details></div>
-<nav aria-label="Afficher"><button data-tab="all">Tous</button><button data-tab="old">01–38</button><button data-tab="new">39–58</button><button data-tab="fav">Favoris (0)</button><span id="total"></span></nav>
+<div id="intro"><div><h1>Romain <em>Gary</em></h1><p>20 inédits et 20 nouvelles versions avec la signature sonore du café. Touche un cœur pour choisir. Sous chaque film, écris ou dicte ta remarque au studio.</p></div>
+<details><summary>Les consignes du 14 décembre</summary><p>01–18 · Les originaux retenus par Uzi. Quatre corrections demandées sur les 06, 11, 12 et 15. Les autres réserves sont indiquées sous chaque film.</p><p>19–38 · Un plat ou une boisson par montage. Grand plat pour le poisson, purée de truffe, gestes naturels, vrai four. Les 19 à 37 utilisent les images Flow du café. Le 38 est filmé en cuisine.</p><p>39–58 · Une recette par film. Le café et ses plats servent de références à Flow. Les personnes et les scènes de service sont mises en scène par IA. Le 58 inclut des images réelles de la cuisine.</p><p>59–78 · Bar, concerts, boissons et cuisine. Scènes illustratives créées avec Flow. Les shakes 68 et 69 sont des idées à valider hors carte. Les soirées avec alcool restent hors publicité payante. Aucun choix ne publie de vidéo.</p></details></div>
+<nav aria-label="Afficher"><button data-tab="fresh">Inédits · 59–78</button><button data-tab="new">V2 · 39–58</button><button data-tab="old">01–38</button><button data-tab="fav">Favoris (0)</button><button data-tab="all">Tous</button><span id="total"></span></nav>
 <section id="cards" aria-label="Films"></section><p id="empty" hidden>Tu n’as encore rien sélectionné. Touche un cœur sous « Tous ».</p>
 <footer hidden><div><b id="picked"></b><span id="nums"></span></div><button id="copy" aria-live="polite">Copier mes numéros</button></footer></main>
 <dialog id="viewer"><div class="row"><b id="num"></b><h3 id="title"></h3><button id="close" aria-label="Fermer">✕</button></div>
@@ -29,7 +31,7 @@ video{height:min(48dvh,124vw)}#remarks{margin:9px 0}#review{padding:0 15px 12px}
 'use strict'
 const $=x=>document.querySelector(x), $$=x=>[...document.querySelectorAll(x)],pad=n=>String(n).padStart(2,'0')
 const view=$('#viewer'),video=$('video'),msg=$('#msg'),store='screen-171226-'+location.pathname,hearts=new Set()
-let key,items,tab='new',filtered=[],current,ticket=0,aborter,objectURL,copyTimer
+let key,items,tab='fresh',filtered=[],current,ticket=0,aborter,objectURL,copyTimer
 const heart='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6z"/></svg>'
 const play='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>'
 const numList=()=>[...hearts].sort((a,b)=>a-b).map(pad).join(', ')
@@ -43,7 +45,7 @@ const debut=[43,47,51,52]
 function ordre(x){return debut.includes(x.id)?debut.indexOf(x.id):x.id}
 function paint(){
  const count=hearts.size
- filtered=items.filter(x=>tab==='all'||(tab==='old'&&x.id<=38)||(tab==='new'&&x.id>38)||(tab==='fav'&&hearts.has(x.id)))
+ filtered=items.filter(x=>tab==='all'||(tab==='old'&&x.id<=38)||(tab==='new'&&x.id>38&&x.id<=58)||(tab==='fresh'&&x.id>=59)||(tab==='fav'&&hearts.has(x.id)))
  if(tab==='new')filtered.sort((a,b)=>ordre(a)-ordre(b))
  for(const el of $$('#cards article')){
   const i=+el.dataset.id
@@ -74,9 +76,9 @@ function clean(){
  if(objectURL)URL.revokeObjectURL(objectURL)
  objectURL=null
 }
-async function show(x,ver='studio',paused=false,seek=0){
+async function show(x,ver=x.id>58?'inedit':x.id>38?'v2':'studio',paused=false,seek=0){
  clean();const t=ticket;current=x;aborter=new AbortController()
- $('#num').textContent=pad(x.id);$('#title').textContent=x.title;$('#remarks').textContent=ver==='avant'?x.before:x.note
+ $('#num').textContent=pad(x.id);$('#title').textContent=x.title;$('#remarks').textContent=ver==='avant'?x.before:(ver==='studio'&&x.id>38?x.v1:x.note)
  $('#remarks').hidden=!x.note
  video.poster=x.poster;video.onerror=null
  msg.textContent='Chargement du film '+pad(x.id)+'…';msg.hidden=false;msg.disabled=true
@@ -85,7 +87,7 @@ async function show(x,ver='studio',paused=false,seek=0){
  function retry(){if(t!==ticket)return;msg.hidden=false;msg.disabled=false;msg.textContent='Lecture interrompue · Réessayer'}
  const timer=setTimeout(()=>{if(t===ticket)aborter.abort()},45000)
  try{
-  const bytes=await fetchData((x.id>38?(ver==='avant'?'projection/':'studio/'):'')+x.id,aborter.signal)
+  const bytes=await fetchData((x.id>38?(ver==='avant'?'projection/':ver==='studio'?'studio/':'edition/'):'')+x.id,aborter.signal)
   if(t!==ticket)return
   objectURL=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}))
   video.onerror=retry;video.src=objectURL;msg.hidden=true
@@ -118,11 +120,11 @@ async function start(){
  try{
   const bytes=Uint8Array.from(atob(h.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
   key=await crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['decrypt','encrypt']);await initProof(bytes)
-  items=JSON.parse(new TextDecoder().decode(await fetchData('studio/liste')))
-  if(items.length!==58)throw Error()
+  items=JSON.parse(new TextDecoder().decode(await fetchData('edition/liste')))
+  if(items.length!==78)throw Error()
   try{for(const id of JSON.parse(localStorage.getItem(store)||'[]'))if(items.some(x=>x.id===id))hearts.add(id)}catch{}
   for(const x of items){
-   if([5,10].includes(x.id)){x.review=true;x.note='Référence de style. Dessert à vérifier avec la carte du café.'}
+   if([5,10].includes(x.id)){x.review=true;x.note='Dessert à vérifier avec la carte. '+x.note}
    x.poster='data:image/jpeg;base64,'+x.poster
    const card=document.createElement('article');card.dataset.id=x.id
    card.innerHTML='<div class="pic"><button class="play"><img alt="" loading="lazy"><b>'+pad(x.id)+'</b><i>'+play+'</i><span>0:'+pad(Math.round(x.seconds))+'</span></button><button class="heart">'+heart+'</button></div><span class="tag"></span><h2></h2><p></p>'
@@ -138,12 +140,12 @@ async function start(){
    else if(x.review)tag.textContent='À vérifier'
    else tag.hidden=true
    card.querySelector('p').textContent=x.note;card.querySelector('p').hidden=!x.note
-   const pen=document.createElement('button');pen.className='annotate';pen.textContent='✎ Remarques';pen.setAttribute('aria-label','Remarques du film '+pad(x.id));pen.onclick=()=>{show(x,'studio',true);avis.focus()};card.append(pen)
+   const pen=document.createElement('button');pen.className='annotate';pen.textContent='✎ Remarques';pen.setAttribute('aria-label','Remarques du film '+pad(x.id));pen.onclick=()=>{show(x,undefined,true);avis.focus()};card.append(pen)
    $('#cards').append(card)
   }
   paint();$('#gate').hidden=true;$('main').hidden=false
   const chosen=items.find(v=>v.id===Number(new URLSearchParams(location.search).get('avis')))
-  if(chosen){if(chosen.id<39){tab='old';paint()}show(chosen,'studio',true)}
+  if(chosen){tab=chosen.id<39?'old':chosen.id<=58?'new':'fresh';paint();show(chosen,undefined,true)}
  }catch{$('#status').textContent='Accès impossible. Vérifie la connexion puis rouvre le lien privé complet.'}
 }
 window.onhashchange=()=>location.reload()
@@ -168,7 +170,7 @@ async function read(film,id){
 }
 function line(m,ts){
  const block=document.createElement('div'),label=document.createElement('button')
- label.textContent=(m.version==='avant'?'Original':'Revue')+' · '+clock(m.time)+' · '+new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
+ label.textContent=(({avant:'Original',studio:'V1',v2:'V2',inedit:'Inédit'})[m.version]||'Revue')+' · '+clock(m.time)+' · '+new Date(ts).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
  label.onclick=()=>{if(taking||pending)return;if(m.version!==version)show(current,m.version,true,m.time);else{video.pause();video.currentTime=m.time}view.scrollTop=0}
  block.append(label)
  if(m.text){const p=document.createElement('p');p.dir='auto';p.textContent=m.text;block.append(p)}
@@ -236,12 +238,12 @@ $('#voice').onclick=async()=>{
 view.addEventListener('cancel',e=>{if(taking||pending)e.preventDefault()})
 function setup(x,ver){
  version=ver;retryData=null;$('#again').hidden=true
- $('#switch').hidden=x.id<39;$('#switch').textContent=ver==='avant'?'Revoir la nouvelle version':'Comparer avec l’original'
- $('#vlabel').textContent='Remarques · '+pad(x.id)+(ver==='avant'?' · original':'')
+ $('#switch').hidden=x.id<39||x.id>58;$('#switch').textContent=ver==='v2'?'Comparer avec l’original':'Revoir la V2'
+ $('#vlabel').textContent='Remarques · '+pad(x.id)+(ver==='avant'?' · original':ver==='v2'?' · V2':ver==='studio'&&x.id>38?' · V1':'')
  avis.value='';try{avis.value=localStorage.getItem(bucket())||''}catch{}
  statut.textContent=avis.value?'Brouillon restauré':'Privé · visible par le studio'
  refresh()
 }
-$('#switch').onclick=()=>show(current,version==='avant'?'studio':'avant')
+$('#switch').onclick=()=>show(current,version==='v2'?'avant':'v2')
 
 </script></body></html>
